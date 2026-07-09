@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lawn Mowing Calendar</title>
+<style>
+  :root {
+    --green: #2e7d32;
+    --green-light: #a5d6a7;
+    --green-pale: #e8f5e9;
+    --gray: #6b7280;
+    --border: #d1d5db;
+    --bg: #f9fafb;
+    --card: #ffffff;
+    --text: #1f2937;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 24px;
+  }
+  .app {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  select, button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+  }
+  button.primary:hover { background: #256428; }
+  button:hover { background: #f3f4f6; }
+  button.primary:hover { background: #256428; }
+
+  .nav-btn {
+    font-weight: bold;
+    padding: 8px 14px;
+  }
+
+  .settings {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .settings label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-bottom: 4px;
+  }
+  .settings .field { display: flex; flex-direction: column; }
+  .settings select { min-width: 140px; }
+
+  .month-label {
+    font-size: 1.3rem;
+    font-weight: 600;
+    min-width: 200px;
+    text-align: center;
+  }
+
+  .calendar {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--green);
+  }
+  .weekdays div {
+    color: white;
+    text-align: center;
+    padding: 10px 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .day {
+    min-height: 92px;
+    border-right: 1px solid #eef0f2;
+    border-bottom: 1px solid #eef0f2;
+    padding: 6px;
+    position: relative;
+    font-size: 0.85rem;
+  }
+  .day:nth-child(7n) { border-right: none; }
+  .day.empty { background: #fafafa; }
+  .day .date-num {
+    font-weight: 600;
+    color: #374151;
+  }
+  .day.today .date-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+  }
+  .day.mow-day { background: var(--green-pale); }
+  .day.mow-day .tag {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.7rem;
+    background: var(--green-light);
+    color: #1b4d1e;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .day.mowed { cursor: pointer; }
+  .day .mowed-check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--green-light);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    color: transparent;
+    user-select: none;
+  }
+  .day.mow-day .mowed-check:hover { border-color: var(--green); }
+  .day.done .mowed-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+  .legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--gray);
+    align-items: center;
+  }
+  .legend .swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .stats {
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: var(--gray);
+  }
+  .stats b { color: var(--text); }
+  footer {
+    text-align: center;
+    color: var(--gray);
+    font-size: 0.8rem;
+    margin-top: 24px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #111827; color: #e5e7eb; }
+    .settings, .calendar { background: #1f2937; border-color: #374151; }
+    .day { border-color: #2d3748; }
+    .day.empty { background: #182030; }
+    .day .date-num { color: #d1d5db; }
+    .day.mow-day { background: #1b3a24; }
+    .day.mow-day .tag { background: #2f5c38; color: #cdeed2; }
+    select, button { background: #1f2937; color: #e5e7eb; border-color: #374151; }
+    button:hover { background: #2b3646; }
+    .day .mowed-check { background: #1f2937; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🌱 Lawn Mowing Calendar</h1>
+    <div class="controls">
+      <button class="nav-btn" id="prevBtn" aria-label="Previous month">‹</button>
+      <div class="month-label" id="monthLabel"></div>
+      <button class="nav-btn" id="nextBtn" aria-label="Next month">›</button>
+      <button id="todayBtn">Today</button>
+    </div>
+  </header>
+
+  <div class="settings">
+    <div class="field">
+      <label for="frequency">Mowing frequency</label>
+      <select id="frequency">
+        <option value="7">Every week</option>
+        <option value="10">Every 10 days</option>
+        <option value="14" selected>Every 2 weeks</option>
+        <option value="21">Every 3 weeks</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="mowDay">Preferred day</label>
+      <select id="mowDay">
+        <option value="0">Sunday</option>
+        <option value="1">Monday</option>
+        <option value="2">Tuesday</option>
+        <option value="3">Wednesday</option>
+        <option value="4">Thursday</option>
+        <option value="5">Friday</option>
+        <option value="6" selected>Saturday</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="seasonStart">Season starts</label>
+      <select id="seasonStart"></select>
+    </div>
+    <div class="field">
+      <label for="seasonEnd">Season ends</label>
+      <select id="seasonEnd"></select>
+    </div>
+  </div>
+
+  <div class="calendar">
+    <div class="weekdays">
+      <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    <div class="days" id="daysGrid"></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="swatch" style="background:#a5d6a7"></span>Scheduled mow day</span>
+    <span><span class="swatch" style="background:#2e7d32"></span>Today</span>
+    <span>✓ = click a scheduled day to mark it mowed (saved in this browser)</span>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <footer>Growing-season mowing only. Click any highlighted day to check it off — your progress is saved locally.</footer>
+</div>
+
+<script>
+(function () {
+  const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const STORAGE_KEY = "lawnMowingCalendar.mowedDates";
+  const SETTINGS_KEY = "lawnMowingCalendar.settings";
+
+  const daysGrid = document.getElementById("daysGrid");
+  const monthLabel = document.getElementById("monthLabel");
+  const statsEl = document.getElementById("stats");
+  const frequencySel = document.getElementById("frequency");
+  const mowDaySel = document.getElementById("mowDay");
+  const seasonStartSel = document.getElementById("seasonStart");
+  const seasonEndSel = document.getElementById("seasonEnd");
+
+  // Populate month dropdowns for season start/end
+  MONTH_NAMES.forEach((name, i) => {
+    const opt1 = document.createElement("option");
+    opt1.value = i; opt1.textContent = name;
+    seasonStartSel.appendChild(opt1);
+    const opt2 = document.createElement("option");
+    opt2.value = i; opt2.textContent = name;
+    seasonEndSel.appendChild(opt2);
+  });
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { frequency: "14", mowDay: "6", seasonStart: "2", seasonEnd: "9" }; // Mar - Oct default
+  }
+  function saveSettings() {
+    const s = {
+      frequency: frequencySel.value,
+      mowDay: mowDaySel.value,
+      seasonStart: seasonStartSel.value,
+      seasonEnd: seasonEndSel.value
+    };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  }
+  const settings = loadSettings();
+  frequencySel.value = settings.frequency;
+  mowDaySel.value = settings.mowDay;
+  seasonStartSel.value = settings.seasonStart;
+  seasonEndSel.value = settings.seasonEnd;
+
+  function loadMowed() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (e) { return new Set(); }
+  }
+  function saveMowed(set) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+  }
+  let mowedDates = loadMowed();
+
+  function dateKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+
+  function isInSeason(date) {
+    const start = parseInt(seasonStartSel.value, 10);
+    const end = parseInt(seasonEndSel.value, 10);
+    const m = date.getMonth();
+    if (start <= end) return m >= start && m <= end;
+    // wraps around the year (e.g. Nov -> Mar)
+    return m >= start || m <= end;
+  }
+
+  // Determine scheduled mow dates: starting from the season start of the
+  // relevant year, step by `frequency` days, landing on the preferred weekday.
+  function getMowDatesForRange(rangeStart, rangeEnd) {
+    const freq = parseInt(frequencySel.value, 10);
+    const preferredDow = parseInt(mowDaySel.value, 10);
+    const startMonth = parseInt(seasonStartSel.value, 10);
+
+    const results = new Set();
+    // Look back a bit before rangeStart to find the correct schedule anchor,
+    // then step forward by freq days, only counting in-season + matching weekday.
+    const anchorYear = rangeStart.getFullYear() - 1;
+    let anchor = new Date(anchorYear, startMonth, 1);
+    // align anchor to preferred weekday
+    while (anchor.getDay() !== preferredDow) {
+      anchor.setDate(anchor.getDate() + 1);
+    }
+
+    let cursor = new Date(anchor);
+    const hardStop = new Date(rangeEnd);
+    hardStop.setDate(hardStop.getDate() + freq + 1);
+
+    while (cursor <= hardStop) {
+      if (cursor >= rangeStart && cursor <= rangeEnd && isInSeason(cursor)) {
+        results.add(dateKey(cursor));
+      }
+      cursor = new Date(cursor);
+      cursor.setDate(cursor.getDate() + freq);
+    }
+    return results;
+  }
+
+  function render() {
+    monthLabel.textContent = MONTH_NAMES[viewMonth] + " " + viewYear;
+    daysGrid.innerHTML = "";
+
+    const firstOfMonth = new Date(viewYear, viewMonth, 1);
+    const lastOfMonth = new Date(viewYear, viewMonth + 1, 0);
+    const startWeekday = firstOfMonth.getDay();
+
+    const rangeStart = new Date(viewYear, viewMonth, 1 - 7);
+    const rangeEnd = new Date(viewYear, viewMonth + 1, 7);
+    const scheduled = getMowDatesForRange(rangeStart, rangeEnd);
+
+    // Leading blanks
+    for (let i = 0; i < startWeekday; i++) {
+      const blank = document.createElement("div");
+      blank.className = "day empty";
+      daysGrid.appendChild(blank);
+    }
+
+    let scheduledCount = 0;
+    let mowedCount = 0;
+
+    for (let d = 1; d <= lastOfMonth.getDate(); d++) {
+      const date = new Date(viewYear, viewMonth, d);
+      const key = dateKey(date);
+      const cell = document.createElement("div");
+      cell.className = "day";
+
+      const isToday = date.getTime() === today.getTime();
+      if (isToday) cell.classList.add("today");
+
+      const isScheduled = scheduled.has(key);
+      if (isScheduled) {
+        cell.classList.add("mow-day");
+        scheduledCount++;
+        if (mowedDates.has(key)) {
+          cell.classList.add("done");
+          mowedCount++;
+        }
+      }
+
+      const numEl = document.createElement("div");
+      numEl.className = "date-num";
+      numEl.textContent = d;
+      cell.appendChild(numEl);
+
+      if (isScheduled) {
+        const tag = document.createElement("div");
+        tag.className = "tag";
+        tag.textContent = "Mow day";
+        cell.appendChild(tag);
+
+        const check = document.createElement("div");
+        check.className = "mowed-check";
+        check.textContent = "✓";
+        check.title = "Mark as mowed";
+        check.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (mowedDates.has(key)) {
+            mowedDates.delete(key);
+          } else {
+            mowedDates.add(key);
+          }
+          saveMowed(mowedDates);
+          render();
+        });
+        cell.appendChild(check);
+      }
+
+      daysGrid.appendChild(cell);
+    }
+
+    statsEl.innerHTML = "This month: <b>" + scheduledCount + "</b> scheduled mow day" + (scheduledCount === 1 ? "" : "s") +
+      ", <b>" + mowedCount + "</b> completed.";
+  }
+
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    render();
+  });
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    render();
+  });
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    viewYear = today.getFullYear();
+    viewMonth = today.getMonth();
+    render();
+  });
+  [frequencySel, mowDaySel, seasonStartSel, seasonEndSel].forEach(sel => {
+    sel.addEventListener("change", () => { saveSettings(); render(); });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
