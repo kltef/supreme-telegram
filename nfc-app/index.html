@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NFC Tag Tool</title>
+<meta name="description" content="Read and write NFC tags right from your browser." />
+<meta name="theme-color" content="#2e1e9c" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" class="brand-icon" />
+      <span>NFC Tag Tool</span>
+    </div>
+    <span id="support-badge" class="badge badge-unknown">Checking…</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="read" role="tab" aria-selected="true">Read</button>
+    <button class="tab" data-tab="write" role="tab" aria-selected="false">Write</button>
+    <button class="tab" data-tab="history" role="tab" aria-selected="false">History</button>
+  </nav>
+
+  <main>
+
+    <!-- READ PANEL -->
+    <section id="panel-read" class="panel active">
+      <div class="card">
+        <div class="scan-row">
+          <button id="btn-start-scan" class="btn btn-primary">Start scanning</button>
+          <button id="btn-stop-scan" class="btn btn-ghost" hidden>Stop</button>
+        </div>
+        <p id="read-status" class="status muted">Tap "Start scanning", then hold an NFC tag to the back of your phone.</p>
+      </div>
+
+      <div id="read-results" class="results"></div>
+    </section>
+
+    <!-- WRITE PANEL -->
+    <section id="panel-write" class="panel">
+      <div class="card">
+        <label class="field-label" for="write-type">Record type</label>
+        <select id="write-type" class="input">
+          <option value="text">Plain text</option>
+          <option value="url">Website URL</option>
+          <option value="wifi">Wi-Fi network</option>
+          <option value="mime">Custom (MIME type + text)</option>
+          <option value="empty">Erase tag (write empty message)</option>
+        </select>
+
+        <div id="fields-text" class="write-fields">
+          <label class="field-label" for="text-value">Text</label>
+          <textarea id="text-value" class="input" rows="3" placeholder="Hello, NFC world!"></textarea>
+        </div>
+
+        <div id="fields-url" class="write-fields" hidden>
+          <label class="field-label" for="url-value">URL</label>
+          <input id="url-value" class="input" type="url" placeholder="https://example.com" />
+        </div>
+
+        <div id="fields-wifi" class="write-fields" hidden>
+          <label class="field-label" for="wifi-ssid">Network name (SSID)</label>
+          <input id="wifi-ssid" class="input" type="text" placeholder="MyWiFi" />
+          <label class="field-label" for="wifi-password">Password</label>
+          <input id="wifi-password" class="input" type="text" placeholder="••••••••" />
+          <label class="field-label" for="wifi-security">Security</label>
+          <select id="wifi-security" class="input">
+            <option value="WPA">WPA/WPA2</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">Open (no password)</option>
+          </select>
+          <p class="hint">Written as a standard Wi-Fi QR/NFC config string. Most phones will offer to join the network when they scan this tag.</p>
+        </div>
+
+        <div id="fields-mime" class="write-fields" hidden>
+          <label class="field-label" for="mime-type">MIME type</label>
+          <input id="mime-type" class="input" type="text" placeholder="application/json" />
+          <label class="field-label" for="mime-value">Data</label>
+          <textarea id="mime-value" class="input" rows="3" placeholder="Raw text payload"></textarea>
+        </div>
+
+        <div class="field-row">
+          <label class="field-label" for="write-lang">Language code</label>
+          <input id="write-lang" class="input input-small" type="text" value="en" maxlength="8" />
+        </div>
+
+        <button id="btn-write" class="btn btn-primary btn-block">Write to tag</button>
+        <p id="write-status" class="status muted">Fill in the fields above, tap "Write to tag", then hold a tag to your phone.</p>
+      </div>
+    </section>
+
+    <!-- HISTORY PANEL -->
+    <section id="panel-history" class="panel">
+      <div class="card history-card">
+        <div class="history-header">
+          <span>Scan history is stored only on this device.</span>
+          <button id="btn-clear-history" class="btn btn-ghost btn-small">Clear</button>
+        </div>
+        <div id="history-list" class="results"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
